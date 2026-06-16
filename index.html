@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reporte CRM Kommo · HAUS Desarrollos</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{
+  --bg:#0f1419; --panel:#171f29; --panel2:#1e2832; --line:#2a3744;
+  --txt:#e8eef4; --muted:#94a6b8; --accent:#e9b949; --accent2:#4ea8de;
+  --good:#3ec79a; --warn:#e9b949; --bad:#e8685f; --pink:#d96a9a;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--txt);line-height:1.55;font-size:15px}
+.wrap{max-width:1180px;margin:0 auto;padding:32px 22px 80px}
+header.top{border-bottom:1px solid var(--line);padding-bottom:22px;margin-bottom:30px}
+.eyebrow{color:var(--accent);font-size:12px;letter-spacing:2.5px;text-transform:uppercase;font-weight:600}
+h1{font-size:30px;font-weight:700;margin:8px 0 6px;letter-spacing:-.5px}
+.sub{color:var(--muted);font-size:14px}
+h2{font-size:20px;margin:46px 0 6px;font-weight:700;letter-spacing:-.3px}
+h2 .n{color:var(--accent);font-weight:700;margin-right:8px}
+.lead{color:var(--muted);font-size:14px;margin-bottom:18px;max-width:880px}
+h3{font-size:15px;margin:22px 0 10px;color:var(--accent2);font-weight:600}
+.grid{display:grid;gap:16px}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(168px,1fr))}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 18px 16px;position:relative;overflow:hidden}
+.kpi .v{font-size:30px;font-weight:800;letter-spacing:-1px;line-height:1}
+.kpi .l{color:var(--muted);font-size:12.5px;margin-top:7px}
+.kpi .tag{font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px;display:inline-block;margin-top:9px}
+.kpi.b .v{color:var(--bad)} .kpi.g .v{color:var(--good)} .kpi.w .v{color:var(--warn)} .kpi.a .v{color:var(--accent2)}
+.t-bad{background:rgba(232,104,95,.16);color:var(--bad)} .t-good{background:rgba(62,199,154,.16);color:var(--good)} .t-warn{background:rgba(233,185,73,.16);color:var(--warn)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px}
+.cols2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.cols3{display:grid;grid-template-columns:1.3fr 1fr;gap:16px}
+@media(max-width:820px){.cols2,.cols3{grid-template-columns:1fr}}
+canvas{max-width:100%}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:4px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:11.5px;text-transform:uppercase;letter-spacing:.5px}
+td .proj{color:var(--muted);font-size:11.5px}
+.pill{font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px;white-space:nowrap}
+.p-good{background:rgba(62,199,154,.14);color:var(--good)} .p-warn{background:rgba(233,185,73,.14);color:var(--warn)} .p-bad{background:rgba(232,104,95,.14);color:var(--bad)} .p-neu{background:rgba(148,166,184,.14);color:var(--muted)}
+.find{display:grid;grid-template-columns:34px 1fr;gap:14px;padding:15px 0;border-bottom:1px solid var(--line)}
+.find:last-child{border-bottom:none}
+.find .ico{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:800}
+.i-bad{background:rgba(232,104,95,.15);color:var(--bad)} .i-warn{background:rgba(233,185,73,.15);color:var(--warn)} .i-good{background:rgba(62,199,154,.15);color:var(--good)}
+.find h4{font-size:14.5px;margin-bottom:3px}
+.find p{font-size:13px;color:var(--muted)}
+.find .ref{font-size:11px;color:var(--accent2);margin-top:4px;display:inline-block}
+.quote{border-left:3px solid var(--line);padding:3px 0 3px 12px;margin:7px 0;font-style:italic;color:var(--muted);font-size:12.5px}
+.rec{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-top:14px}
+.rec .rh{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.rec .badge{font-size:11px;font-weight:800;padding:3px 10px;border-radius:7px;background:var(--accent);color:#1a1300}
+.rec ul{margin:6px 0 0 2px;list-style:none}
+.rec li{padding:5px 0 5px 22px;position:relative;font-size:13.5px;color:var(--txt)}
+.rec li:before{content:"→";position:absolute;left:0;color:var(--accent)}
+.note{background:var(--panel2);border:1px dashed var(--line);border-radius:10px;padding:14px 16px;font-size:12.5px;color:var(--muted);margin-top:14px}
+.barrow{display:flex;align-items:center;gap:10px;margin:7px 0}
+.barrow .lab{width:160px;font-size:12.5px;color:var(--muted);flex-shrink:0}
+.barrow .track{flex:1;background:var(--panel2);border-radius:6px;height:22px;overflow:hidden;position:relative}
+.barrow .fill{height:100%;border-radius:6px;display:flex;align-items:center;padding-left:8px;font-size:11px;font-weight:700;color:#0d1117}
+.foot{margin-top:50px;padding-top:20px;border-top:1px solid var(--line);color:var(--muted);font-size:12px}
+.flag{color:var(--accent);font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <div class="eyebrow">Reporte de CRM · Kommo</div>
+  <h1>HAUS Desarrollos — Gestión comercial de leads</h1>
+  <div class="sub">Embudo de ventas · WhatsApp / Meta · Ventana analizada: ~15 May – 16 Jun 2026 · Generado 16/06/2026</div>
+</header>
+
+<p class="lead">Análisis del embudo de Kommo de HAUS Desarrollos: manejo de leads en el funnel, velocidad de respuesta, calidad de atención y tasa de pérdida, más un muestreo de conversaciones de los últimos 15 días en todas las etapas. Las recomendaciones se contrastan con los lineamientos del <span class="flag">Manual de Atención y Proceso de Ventas (borrador, INARCH)</span>.</p>
+
+<!-- KPIS -->
+<div class="grid kpis">
+  <div class="kpi a"><div class="v">217</div><div class="l">Leads en el sistema (≈últimos 32 días)</div></div>
+  <div class="kpi b"><div class="v">82,5%</div><div class="l">Tasa de pérdida (179 leads)</div><span class="tag t-bad">alta</span></div>
+  <div class="kpi"><div class="v">0</div><div class="l">Ventas ganadas en la ventana</div><span class="tag t-warn">ciclo largo</span></div>
+  <div class="kpi b"><div class="v">6,5 h</div><div class="l">Mediana 1ª respuesta al lead</div><span class="tag t-bad">objetivo &lt;15 min</span></div>
+  <div class="kpi b"><div class="v">5%</div><div class="l">Leads contactados &lt;15 min</div></div>
+  <div class="kpi b"><div class="v">1</div><div class="l">Tareas agendadas en todo el CRM</div><span class="tag t-bad">(vencida)</span></div>
+  <div class="kpi w"><div class="v">37%</div><div class="l">Pérdidas cerradas sin motivo</div></div>
+  <div class="kpi w"><div class="v">1 de 38</div><div class="l">Leads abiertos con próxima tarea</div></div>
+</div>
+
+<div class="note"><b>Contexto del dato.</b> El CRM contiene 217 leads, todos generados en las últimas ~4-5 semanas (la cuenta es reciente). La tasa de pérdida y los "0 ganados" deben leerse como una <b>foto de cohortes recientes</b>, no como resultado de ciclo completo: en pozo el ciclo es de 60-180 días, por lo que las ventas de estas cohortes todavía no maduraron. Aun así, el ritmo de cierre por pérdida (179 en pocas semanas) y la disciplina de gestión sí son evaluables hoy.</div>
+
+<!-- 1. FUNNEL -->
+<h2><span class="n">1</span>Manejo de leads en el funnel</h2>
+<p class="lead">Los leads ingresan por anuncios de Meta con clic a WhatsApp (proyectos <b>Coihues III</b> y <b>Laforet Casas</b>), un SalesBot los reparte automáticamente y de forma pareja entre dos cuentas (Florencia 109 / Santiago-Fran 108) y dispara una secuencia automática de 1º y 2º mensaje. El embudo se concentra brutalmente en la salida: de 217 leads, 179 ya están perdidos y solo 38 siguen vivos.</p>
+<div class="cols3">
+  <div class="panel"><h3 style="margin-top:0">Distribución por etapa (leads abiertos = 38)</h3><canvas id="funnel" height="230"></canvas></div>
+  <div class="panel">
+    <h3 style="margin-top:0">Conversión del embudo</h3>
+    <div class="barrow"><div class="lab">Ingresados</div><div class="track"><div class="fill" style="width:100%;background:var(--accent2)">217 · 100%</div></div></div>
+    <div class="barrow"><div class="lab">Con conversación real</div><div class="track"><div class="fill" style="width:53%;background:#6da9c9">~115 · 53%</div></div></div>
+    <div class="barrow"><div class="lab">Abiertos hoy</div><div class="track"><div class="fill" style="width:17.5%;background:var(--warn)">38 · 17,5%</div></div></div>
+    <div class="barrow"><div class="lab">Calificados</div><div class="track"><div class="fill" style="width:6%;background:var(--pink)">1</div></div></div>
+    <div class="barrow"><div class="lab">Negociación</div><div class="track"><div class="fill" style="width:4%;background:#8a6fd0">0</div></div></div>
+    <div class="barrow"><div class="lab">Ganados</div><div class="track"><div class="fill" style="width:4%;background:var(--good)">0</div></div></div>
+    <div class="note" style="margin-top:16px">El cuello no está en la generación (~la mitad de los leads conversa) sino en lo que pasa <b>después del primer intercambio</b>: casi nada avanza a "Calificados" o "Negociación", y los abiertos se estacionan en etapas de follow (Follow Corto 10, Follow Largo 5, segundo mensaje 7) sin una próxima acción agendada.</div>
+  </div>
+</div>
+
+<!-- 2. SPEED -->
+<h2><span class="n">2</span>Velocidad de respuesta</h2>
+<p class="lead">Tiempo desde que entra el lead hasta el primer mensaje que le llega. Es, según el manual, "la palanca de mayor impacto" del embudo. En HAUS la mediana es de <b>~6,5 horas</b> y solo <b>1 de cada 20 leads</b> recibe contacto dentro de los 15 minutos. El problema es estructural: ambas cuentas tienen medianas casi idénticas (≈6,4 h), así que no es una persona, es el sistema de cobertura.</p>
+<div class="cols2">
+  <div class="panel"><h3 style="margin-top:0">¿Cuánto espera un lead al primer contacto?</h3><canvas id="speed" height="240"></canvas></div>
+  <div class="panel"><h3 style="margin-top:0">Mediana por franja</h3><canvas id="speed2" height="240"></canvas>
+  <div class="note" style="margin-top:14px">Muchos leads entran de noche (los formularios de Meta llegan a la tarde-noche) y recién se atienden a la mañana siguiente: ese salto nocturno empuja la mediana. El fin de semana da <b>4,4 h</b> — más rápido que el día hábil — porque el volumen es menor y se hace un barrido matinal; aun así, lejos del contacto inmediato.</div>
+  </div>
+</div>
+
+<!-- 3. LOSS -->
+<h2><span class="n">3</span>Tasa de pérdida y calidad del dato</h2>
+<p class="lead">179 leads perdidos. Más de la mitad se cierran como "No contesta" y un <b>37% se cierra sin ningún motivo cargado</b>, lo que vuelve ese dato casi inservible para discutir con la agencia de medios o para aprender qué falla. Además, motivos clave del rubro —plazo de entrega y financiación— figuran en <b>cero</b>: las objeciones reales no se están registrando.</p>
+<div class="cols2">
+  <div class="panel"><h3 style="margin-top:0">Motivos de pérdida (179)</h3><canvas id="loss" height="250"></canvas></div>
+  <div class="panel">
+    <h3 style="margin-top:0">Lecturas clave</h3>
+    <div class="find"><div class="ico i-bad">!</div><div><h4>"No contesta" se usa de más</h4><p>Es el 55% de las pérdidas, pero en el muestreo aparece aplicado a leads que <b>sí conversaron</b> largo (ej. Juank García: charló de seguridad, ubicación y precio, y se cerró como "No contesta" sin un solo follow-up).</p></div></div>
+    <div class="find"><div class="ico i-warn">37%</div><div><h4>Pérdidas sin motivo</h4><p>67 leads cerrados en blanco. Coincide con el problema global que describe el manual (~39%). Sin motivo, no se puede saber si el lead era malo o si se perdió por gestión.</p></div></div>
+    <div class="find"><div class="ico i-bad">0</div><div><h4>Objeciones invisibles</h4><p>"Necesita otra fecha de entrega" y "Necesita otra financiación" = 0 registros, cuando el plazo y el precio son las objeciones que más aparecen en los chats. No se etiquetan.</p></div></div>
+  </div>
+</div>
+
+<!-- 4. WORKLOAD -->
+<h2><span class="n">4</span>Carga de trabajo y atribución</h2>
+<div class="cols3">
+  <div class="panel"><h3 style="margin-top:0">¿Quién hace el primer contacto humano? (208 leads)</h3><canvas id="work" height="200"></canvas></div>
+  <div class="panel">
+    <div class="find"><div class="ico i-warn">⚖</div><div><h4>Reparto automático parejo, ejecución concentrada</h4><p>El SalesBot asigna ~50/50 (Florencia 109 · Santiago-Fran 108), pero <b>el 97% de los primeros contactos humanos sale de la cuenta "Santiago/Fran"</b>, incluso en leads asignados a Florencia (Juank, Marina, Sebas, Karina, Romina, Dan — todos de Florencia — fueron respondidos por Santiago/Francisco).</p></div></div>
+    <div class="note">A verificar con el equipo: puede ser (a) un reparto de tareas real —Santiago y Francisco atienden y Florencia cumple otro rol— o (b) un tema de atribución, si Florencia responde desde un número/WhatsApp que Kommo no registra a su nombre. En cualquier caso, <b>el tablero por persona hoy no refleja el trabajo real</b> y conviene corregirlo antes de medir a nadie.</div>
+  </div>
+</div>
+
+<!-- 5. CHAT SAMPLE -->
+<h2><span class="n">5</span>Muestreo de chats (últimos 15 días, todas las etapas)</h2>
+<p class="lead">16 leads muestreados cruzando todas las etapas del embudo; se leyeron en profundidad las conversaciones con actividad. La buena noticia primero: <b>a diferencia del problema central del manual (el "PDF muerto"), en HAUS los vendedores SÍ cotizan en texto</b> —precios de Coihues (285k/325k USD) y Laforet (lotes 120k, casas 350k)— y dan buena info de producto. Los problemas están en la velocidad, el trabajo de objeciones, el próximo paso y el seguimiento.</p>
+<div class="panel" style="overflow-x:auto">
+<table>
+<thead><tr><th>Lead</th><th>Etapa</th><th>1ª resp.</th><th>Qué pasó</th><th>Evaluación</th></tr></thead>
+<tbody>
+<tr><td>Sebas Cifarelli<div class="proj">Coihues III</div></td><td>Follow Corto</td><td>~10 h</td><td>Apertura personalizada; coordinación activa de visita ("¿el miércoles?", "15:30"). Mucho audio.</td><td><span class="pill p-good">Buen seguimiento</span><div class="proj">Sin tarea agendada; todo por audio.</div></td></tr>
+<tr><td>Dan Lucci<div class="proj">Laforet</div></td><td>2º mensaje</td><td>~2,5 h</td><td>Cotizó lote y casa en texto; envió 2º mensaje al día siguiente cuando no respondió.</td><td><span class="pill p-good">Buen arranque</span><div class="proj">Falta proponer próximo paso.</div></td></tr>
+<tr><td>Tobias Aboud<div class="proj">Coihues III</div></td><td>Perdida · No contesta</td><td>~2 h</td><td>Cotizó en texto, ofreció un 2º proyecto (La Foret) con precio y financiación. Lead tibio.</td><td><span class="pill p-warn">Cerrado rápido</span><div class="proj">Perdido a los 2 días con 1 solo follow-up.</div></td></tr>
+<tr><td>Juank García<div class="proj">Coihues III</div></td><td>Perdida · No contesta</td><td>~70 min</td><td>Conversó largo (seguridad, expensas, ubicación). Quería <b>departamentos</b>; producto no encajaba.</td><td><span class="pill p-bad">Mal etiquetado</span><div class="proj">Sí contestó; 0 follow-up; motivo real ≠ "No contesta".</div></td></tr>
+<tr><td>Romina Marchand<div class="proj">Laforet</div></td><td>En Conversación</td><td>~13 h</td><td>Objeción de presupuesto ("un poco pasado de mi presupuesto, pero hermosos").</td><td><span class="pill p-bad">Objeción sin trabajar</span><div class="proj">Respuesta pasiva: "si querés visitarlo avisame". Sin reencuadre ni próximo paso.</div></td></tr>
+<tr><td>Emi Barcala<div class="proj">Coihues III</div></td><td>Follow Largo</td><td>~11,5 h</td><td>Objeción de plazo ("¿ya están terminadas?") y de presupuesto; el rep dio el plan de pagos (anticipo 100k + 24 cuotas).</td><td><span class="pill p-warn">Calificado sin cierre</span><div class="proj">No reencuadró el pozo como ventaja; sin visita concreta ni tarea. Quedó frío.</div></td></tr>
+<tr><td>Karina Miroglio<div class="proj">Laforet</div></td><td>En Conversación</td><td>rápido</td><td>Ida y vuelta ágil sobre el barrio; mencionó <b>segundo decisor</b> ("lo miro con él y hablamos").</td><td><span class="pill p-warn">2º decisor perdido</span><div class="proj">No se capturó ni se propuso sumarlo a la visita. Sin tarea.</div></td></tr>
+<tr><td>Mara Dalema<div class="proj">Coihues III</div></td><td>2º mensaje</td><td>n/d</td><td>Nunca respondió. El primer saludo figura con estado <b>"Error"</b> de entrega; la secuencia automática reintentó.</td><td><span class="pill p-warn">Falla de entrega</span><div class="proj">Posible mensaje no entregado; revisar plantilla/numero.</div></td></tr>
+<tr><td>Marina Repetto<div class="proj">Coihues III</div></td><td>Perdida · Error búsqueda</td><td>~40 h</td><td>Lead equivocado / mensaje tipo prospección ("quería conocerte, ¿a qué te dedicás?").</td><td><span class="pill p-neu">Etiqueta correcta</span><div class="proj">Pero 40 h de demora (fin de semana).</div></td></tr>
+<tr><td>Micaela · "Arte en Vidrio"<div class="proj">Pendientes (2 leads)</div></td><td>Pendientes</td><td>sin contactar</td><td>Recién ingresados, aún sin primer mensaje humano. "Arte en Vidrio" parece un lead no genuino.</td><td><span class="pill p-neu">En cola</span></td></tr>
+</tbody>
+</table>
+</div>
+
+<!-- 6. CORRECTIONS -->
+<h2><span class="n">6</span>Correcciones y prácticas a mejorar</h2>
+<p class="lead">Cada hallazgo se mapea con el lineamiento correspondiente del manual de INARCH y con su hoja de ruta de prioridades. El orden sigue el del manual: primero lo que más recupera y de lo que depende todo lo demás.</p>
+
+<div class="rec">
+  <div class="rh"><span class="badge">Prioridad 1</span><h3 style="margin:0">Resolver la velocidad de primer contacto</h3></div>
+  <p style="color:var(--muted);font-size:13.5px">Mediana 6,5 h y solo 5% &lt;15 min, con un agujero nocturno y de fin de semana. <span class="ref" style="color:var(--accent2)">Manual §1</span></p>
+  <ul>
+    <li>Tiempo objetivo escrito: &lt;15 min en horario laboral, &lt;12 h fin de semana, medido en un tablero por cuenta cada lunes.</li>
+    <li>Guardia/barrido nocturno y de fin de semana cada 3-4 h: que ningún lead quede sin primer mensaje humano más de unas horas.</li>
+    <li>Auto-respuesta con valor real (proyecto, rango de precio, link a fotos) mientras no haya nadie, avisando que una asesora escribe a la brevedad.</li>
+  </ul>
+</div>
+
+<div class="rec">
+  <div class="rh"><span class="badge">Prioridad 2</span><h3 style="margin:0">Primer mensaje + calificación express</h3></div>
+  <p style="color:var(--muted);font-size:13.5px">El saludo es genérico ("¿Qué estás buscando?") y obliga a repetir. Ojo: en estas campañas los datos de presupuesto/tipología <b>no se están capturando</b> en Kommo (campos en $0/vacíos). <span class="ref" style="color:var(--accent2)">Manual §2, §5</span></p>
+  <ul>
+    <li>Activar un formulario de Meta que capture presupuesto, tipología y motivo, o calificar en 2 mensajes sin interrogar.</li>
+    <li>Detectar al segundo decisor temprano ("¿la decisión la tomás vos o lo ven juntos?") — caso Karina lo pedía a gritos.</li>
+    <li>Mantener lo que ya se hace bien: cotizar en texto de entrada (es la mayor fortaleza actual del equipo).</li>
+  </ul>
+</div>
+
+<div class="rec">
+  <div class="rh"><span class="badge">Prioridad 3</span><h3 style="margin:0">Objeciones, próximo paso y cadencia de seguimiento</h3></div>
+  <p style="color:var(--muted);font-size:13.5px">Las objeciones de precio/plazo se responden pasivamente y casi ninguna charla termina con una visita agendada. El seguimiento es casi inexistente: <b>1 sola tarea en todo el CRM</b>. <span class="ref" style="color:var(--accent2)">Manual §4, §6, §7, §9</span></p>
+  <ul>
+    <li>Guion de objeciones: ante "está caro / está lejos 2027", reencuadrar el pozo (precio de entrada más bajo + cuotas + revalorización) y ofrecer ver el último edificio entregado — en vez de "avisame si querés visitar".</li>
+    <li>Próximo paso siempre con fecha: "¿te queda bien el jueves 18 a las 17 para ver el modelo?" en lugar de "cuando quieras".</li>
+    <li>Cadencia fija de 5 toques como <b>tareas en Kommo</b> (24 h, 72 h, día 7 cambiando a llamada/audio, día 12). Hoy los leads se matan tras 0-1 toques.</li>
+  </ul>
+</div>
+
+<div class="rec">
+  <div class="rh"><span class="badge">Prioridad 4</span><h3 style="margin:0">Disciplina de carga en Kommo</h3></div>
+  <p style="color:var(--muted);font-size:13.5px">37% de pérdidas sin motivo; objeciones reales sin etiquetar; 37 de 38 abiertos sin próxima tarea. <span class="ref" style="color:var(--accent2)">Manual §10</span></p>
+  <ul>
+    <li>Configurar Kommo para que <b>no permita cerrar un lead sin motivo de pérdida</b> de la lista (lleva el 37% a &lt;10%).</li>
+    <li>Regla de las 72 h: ningún lead abierto sin una tarea de próxima acción; revisión diaria de esa cola.</li>
+    <li>Corregir la atribución por vendedora para que el tablero refleje quién atiende de verdad.</li>
+  </ul>
+</div>
+
+<div class="note" style="margin-top:26px">
+  <b>Metodología y límites.</b> Datos extraídos de la API de Kommo de HAUS Desarrollos (cuenta 36338743, embudo "Embudo de ventas") el 16/06/2026: 217 leads, 522 mensajes entrantes y 1.239 salientes, eventos de cambio de estado y tareas. La "1ª respuesta" mide el tiempo entre la creación del lead y el primer mensaje saliente (humano o automático: la diferencia entre ambos es menor a 0,5 h en la mediana). El muestreo cualitativo cubre 16 leads de todas las etapas; varios intercambios incluyen audios que no se pudieron transcribir, por lo que su contenido se infiere del contexto. Las cifras de pérdida y "0 ganados" son una foto de cohortes recientes (≈últimas 4-5 semanas), no resultados de ciclo completo. La concentración de mensajería en una cuenta debe validarse con el equipo antes de usarse para evaluar desempeño individual.
+</div>
+
+<div class="foot">
+  Reporte CRM Kommo · HAUS Desarrollos · 16/06/2026 · Lineamientos: Manual de Atención y Proceso de Ventas (borrador, INARCH · Departamento Comercial).
+</div>
+
+</div>
+
+<script>
+Chart.defaults.color='#94a6b8';
+Chart.defaults.font.family="'Segoe UI',system-ui,sans-serif";
+Chart.defaults.font.size=12;
+const grid={color:'#2a3744'};
+
+new Chart(document.getElementById('funnel'),{
+  type:'bar',
+  data:{labels:['Pendientes','PRIMER MENSAJE','2º mensaje','En Conversación','Follow Corto','Follow Largo','Calificados','Negociación'],
+    datasets:[{data:[2,9,7,4,10,5,1,0],backgroundColor:['#4ea8de','#4ea8de','#4ea8de','#6da9c9','#e9b949','#e9b949','#d96a9a','#8a6fd0'],borderRadius:5}]},
+  options:{indexAxis:'y',plugins:{legend:{display:false}},scales:{x:{grid,ticks:{precision:0}},y:{grid:{display:false}}}}
+});
+
+new Chart(document.getElementById('speed'),{
+  type:'bar',
+  data:{labels:['<15 min','15 min–1 h','1–12 h','12–24 h','>24 h'],
+    datasets:[{data:[5,12,54,20,9],backgroundColor:['#3ec79a','#7fc9a6','#e9b949','#e8945f','#e8685f'],borderRadius:5}]},
+  options:{plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.parsed.y+'% de los leads'}}},scales:{y:{grid,ticks:{callback:v=>v+'%'}},x:{grid:{display:false}}}}
+});
+
+new Chart(document.getElementById('speed2'),{
+  type:'bar',
+  data:{labels:['General','Día hábil','Fin de semana','Objetivo manual'],
+    datasets:[{label:'Mediana (h)',data:[6.5,8.3,4.4,0.25],backgroundColor:['#e8685f','#e8685f','#e9b949','#3ec79a'],borderRadius:5}]},
+  options:{plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.parsed.y+' h'}}},scales:{y:{grid,title:{display:true,text:'horas'}},x:{grid:{display:false}}}}
+});
+
+new Chart(document.getElementById('loss'),{
+  type:'doughnut',
+  data:{labels:['No contesta (99)','Sin motivo (67)','Error de búsqueda (5)','Fuera de presupuesto (4)','Busca otro barrio (4)'],
+    datasets:[{data:[99,67,5,4,4],backgroundColor:['#e8685f','#e9b949','#6b7d8f','#d96a9a','#8a6fd0'],borderWidth:2,borderColor:'#171f29'}]},
+  options:{plugins:{legend:{position:'bottom',labels:{padding:12,font:{size:11.5}}}},cutout:'58%'}
+});
+
+new Chart(document.getElementById('work'),{
+  type:'bar',
+  data:{labels:['Santiago/Fran','Florencia'],
+    datasets:[
+      {label:'Leads asignados',data:[108,109],backgroundColor:'#3a4754',borderRadius:4},
+      {label:'1er contacto humano hecho',data:[201,7],backgroundColor:'#e9b949',borderRadius:4}
+    ]},
+  options:{plugins:{legend:{position:'bottom',labels:{padding:12,font:{size:11}}}},scales:{y:{grid,ticks:{precision:0}},x:{grid:{display:false}}}}
+});
+</script>
+</body>
+</html>
